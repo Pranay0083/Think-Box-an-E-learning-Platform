@@ -32,6 +32,16 @@ export const getAllCourses = async (id) => {
   return await axios.get(`${API_BASE_URL}/api/courses/${id}`);
 };
 
+// Full course with lesson video URLs. The API returns 403 unless the user is
+// enrolled, is the course's instructor, or is an admin.
+export const getCourseContent = async (id, token) => {
+  return await axios.get(`${API_BASE_URL}/api/courses/${id}/content`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+};
+
 export const createCourse = async (courseData, token) => {
   return await axios.post(`${API_BASE_URL}/api/courses`, courseData, {
     headers: {
@@ -90,31 +100,6 @@ export const deleteEnrollments = async (token, courseId) => {
     }
   })
 }
-
-// Videos
-export const createVideo = async (courseId, videoData, token) => {
-  return await axios.post(`${API_BASE_URL}/api/videos/${courseId}`, videoData, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  });
-};
-
-export const updateVideo = async (courseId, videoId, videoData, token) => {
-  return await axios.put(`${API_BASE_URL}/api/videos/${courseId}/${videoId}`, videoData, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  });
-};
-
-export const deleteVideo = async (courseId, videoId, token) => {
-  return await axios.delete(`${API_BASE_URL}/api/videos/${courseId}/${videoId}`, {
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  });
-};
 
 // Users
 export const getUser = async (userId, token) => {
