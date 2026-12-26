@@ -22,14 +22,22 @@ const EnrollmentPage = () => {
         const authToken = localStorage.getItem("authToken") || sessionStorage.getItem("authToken");
         if (authToken) {
           const enrollmentsResponse = await getEnrollments(authToken);
+          // Skip enrollments whose course was deleted, and tolerate a course
+          // disappearing between the two requests (404) instead of failing the page.
           const enrolledCoursesData = await Promise.all(
-            enrollmentsResponse.data.map(async (enrollment) => {
-              const courseId = enrollment.course._id;
-              const courseResponse = await getAllCourses(courseId);
-              return courseResponse.data; // Assume this returns full course data
-            })
+            enrollmentsResponse.data
+              .filter((enrollment) => enrollment.course)
+              .map(async (enrollment) => {
+                try {
+                  const courseResponse = await getAllCourses(enrollment.course._id);
+                  return courseResponse.data;
+                } catch (err) {
+                  if (err.response?.status === 404) return null;
+                  throw err;
+                }
+              })
           );
-          setEnrolledCourses(enrolledCoursesData);
+          setEnrolledCourses(enrolledCoursesData.filter(Boolean));
         } else {
           const message = "Auth token not found";
           setError(new Error(message));
@@ -140,7 +148,7 @@ const EnrollmentPage = () => {
                 <div className="timeline-marker"></div>
                 <div className="timeline-content">
                   <h4>{module.title}</h4>
-                  <p>{module.lessons[0].description}</p>
+                  <p>{module.lessons?.[0]?.description}</p>
                   <span className="duration">{module.duration}</span>
                 </div>
               </div>

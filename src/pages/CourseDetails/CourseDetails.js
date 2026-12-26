@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Clock, Users, Star, PlayCircle } from 'lucide-react';
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useLocation } from 'react-router-dom';
 import './CourseDetails.css';
 import { deleteCourse, deleteEnrollments, enrollInCourse, getAllCourses, getEnrollments } from '../../services/api';
 import Loader from '../../components/common/Loader/Loader';
@@ -12,6 +12,8 @@ import EmptyState from '../../components/common/EmptyState/EmptyState';
 const CourseDetails = () => {
   const { courseId } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
+  const goToLogin = () => navigate('/login', { state: { from: location } });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [course, setCourse] = useState(null);
@@ -86,7 +88,7 @@ const CourseDetails = () => {
 
   const handleEnroll = async () => {
     if (!authToken) {
-      navigate('/login');
+      goToLogin();
       return;
     }
 
@@ -107,7 +109,7 @@ const CourseDetails = () => {
 
   const handleRemoveEnrollment = async () => {
     if (!authToken) {
-      navigate('/login');
+      goToLogin();
       return;
     }
 
@@ -129,7 +131,7 @@ const CourseDetails = () => {
 
   const handleStartCourse = () => {
     if (!authToken) {
-      navigate('/login');
+      goToLogin();
       return;
     }
     navigate(`/course/${courseId}/video`);
@@ -146,7 +148,7 @@ const CourseDetails = () => {
           title="Sign in required"
           message="Please log in to view course details and enroll."
           actionLabel="Sign In"
-          actionTo="/login"
+          onAction={goToLogin}
         />
       </div>
     );
@@ -184,7 +186,10 @@ const CourseDetails = () => {
     );
   }
 
-  const enrolledCourseIds = enrolledCourses.map(enrollment => enrollment.course._id);
+  // Skip enrollments whose course was deleted (populate returns null).
+  const enrolledCourseIds = enrolledCourses
+    .filter((enrollment) => enrollment.course)
+    .map((enrollment) => enrollment.course._id);
   const isEnrolled = enrolledCourseIds.includes(courseId);
 
   const handleDelete = async () => {
@@ -214,7 +219,7 @@ const CourseDetails = () => {
             </div>
             <div className="meta-item">
               <Users size={20} />
-              <span>{course.students} students</span>
+              <span>{course.students} {course.students === 1 ? 'student' : 'students'}</span>
             </div>
             <div className="meta-item">
               <Star size={20} />
