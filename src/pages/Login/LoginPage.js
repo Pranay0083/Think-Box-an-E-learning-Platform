@@ -1,7 +1,15 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Eye, EyeClosed, Library } from 'lucide-react';
 import { login, register } from '../../services/api';
+import { saveSession } from '../../utils/session';
+import getErrorMessage from '../../utils/getErrorMessage';
+
+// Where to go after signing in: the page that sent the user here, else home.
+const getRedirectPath = (from) => {
+  const path = typeof from === 'string' ? from : from?.pathname && `${from.pathname}${from.search || ''}`;
+  return path && path.startsWith('/') && !path.startsWith('/login') ? path : '/';
+};
 
 const LoginPage = () => {
   const [showPassword, setShowPassword] = useState(false);
@@ -14,6 +22,8 @@ const LoginPage = () => {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
+  const location = useLocation();
+  const redirectTo = getRedirectPath(location.state?.from);
 
   const togglePasswordVisibility = () => {
     setShowPassword(!showPassword);
@@ -63,6 +73,7 @@ const LoginPage = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
+    setError('');
     const userData = {
       email,
       password,
@@ -75,26 +86,17 @@ const LoginPage = () => {
     };
     try {
       const response = isLoginForm ? await login(userData) : await register(userData);
-      const { token } = response.data;
-
-      if (rememberMe) {
-        localStorage.setItem('userID', response.data.userId);
-        localStorage.setItem('isLogin', "true");
-        localStorage.setItem('authToken', token);
-      } else {
-        sessionStorage.setItem('userID', response.data.userId);
-        sessionStorage.setItem('isLogin', "true");
-        sessionStorage.setItem('authToken', token);
-      }
       setLoading(false);
-      if (isLoginForm) {
-        navigate(-1)
+      // Only a response that carries a token signs the user in.
+      if (!saveSession(response.data, rememberMe)) {
+        setIsLoginForm(true);
+        setError(isLoginForm ? 'Login failed. Please try again.' : 'Account created. Please log in.');
+        return;
       }
-      setIsLoginForm(true)
+      navigate(redirectTo, { replace: true });
     } catch (err) {
       setLoading(false);
-      setError(err);
-      console.log(err)
+      setError(getErrorMessage(err, 'Something went wrong. Please try again.'));
     }
   };
 
@@ -143,7 +145,7 @@ const LoginPage = () => {
             </label>
             <Link to="#">Forgot Password?</Link>
           </div>
-          {error && <p className='errowhilesomething'>{error.response.data.message}</p>}
+          {error && <p className='errowhilesomething'>{error}</p>}
           <button
             type="submit"
             className="form__submit"
@@ -216,7 +218,7 @@ const LoginPage = () => {
 
             <Link to="#">Forgot Password?</Link>
           </div>
-          {error && <p>{error.response.data.message}</p>}
+          {error && <p>{error}</p>}
           <button
             type="submit"
             className="form__submit"

@@ -4,6 +4,9 @@ import App from './App';
 import { ThemeProvider } from './theme/ThemeProvider';
 import { ToastProvider } from './components/common/Toast/ToastProvider';
 import './theme/theme.css';
+import { sanitizeSession } from './utils/session';
+
+sanitizeSession();
 
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(

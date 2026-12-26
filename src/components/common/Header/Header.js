@@ -69,7 +69,7 @@ const Header = () => {
                         {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
                     </button>
                     <button aria-label="Account" 
-                    onClick={() => isLogin ? navigate(`/profile/${userId}`) : navigate('/login')}
+                    onClick={() => isLogin ? navigate(`/profile/${userId}`) : navigate('/login', { state: { from: location } })}
                     >
                         {/* onClick={()=>{navigate('/login')}} */}
                         <User size={20} />
