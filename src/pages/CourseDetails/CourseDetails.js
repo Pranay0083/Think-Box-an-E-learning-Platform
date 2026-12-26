@@ -95,7 +95,8 @@ const CourseDetails = () => {
     try {
       setLoading(true);
       await enrollInCourse(courseId, authToken);
-      await fetchEnrollments();
+      // Refetch both: the enrollment list and the course's updated student count.
+      await Promise.all([fetchEnrollments(), fetchCourseDetails()]);
       closeModal();
       toast.success("Enrolled successfully");
     } catch (err) {
@@ -117,7 +118,7 @@ const CourseDetails = () => {
       setLoading(true);
       const response = await deleteEnrollments(authToken, courseId);
       if (response.status === 200) {
-        await fetchEnrollments();
+        await Promise.all([fetchEnrollments(), fetchCourseDetails()]);
       }
       toast.success("Enrollment removed");
     } catch (err) {
