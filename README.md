@@ -12,13 +12,13 @@ The API lives in a separate repo: [Thinkbox-backend](https://github.com/Pranay00
 
 - **Light & Dark Theme** — Follows OS preference by default with a manual toggle; powered by CSS variables
 - **Course Catalog** — Browse, search, and filter courses by category
-- **Course Details** — View modules, lessons, duration, ratings, and enroll with one click
-- **Video Player** — Watch course lessons with a sidebar module navigator
+- **Course Details** — View modules, lessons, duration and rating, then enroll after a confirmation step
+- **Video Player** — Watch lessons with a sidebar module navigator; only enrolled students (and the course's instructor) can open it, others see an "Enroll to watch" prompt
 - **Enrollments** — Track enrolled courses from a dedicated dashboard
 - **Instructor Profiles** — Browse instructors and view their published courses
-- **User Profiles** — Edit profile info, change password, or delete your account
-- **Instructor Tools** — Create and update courses (available for teacher accounts)
-- **Authentication** — Login/signup with remember-me support and protected routes
+- **User Profiles** — Edit profile info or delete your account
+- **Instructor Tools** — Sign up with "Sign up as Instructor" to get a teacher account: a New Course form on the catalog, Update and Delete buttons on your own courses, and a Teaching tab on your profile
+- **Authentication** — Login/signup with remember-me support and protected routes; after signing in you return to the page you came from
 - **Toast Notifications** — Dependency-free toast system for success, error, and info feedback
 - **Confirmation Dialogs** — Custom modal dialogs for destructive actions (delete course, remove enrollment)
 - **Empty States** — Polished UI for errors, not-found, auth-required, and empty data
@@ -131,10 +131,10 @@ src/
 | `/` | Public | Landing page |
 | `/login` | Public | Login / Signup |
 | `/courses` | Public | Course catalog |
-| `/courses/:courseId` | Auth required | Course details |
+| `/courses/:courseId` | Public (shows a sign-in prompt until you log in) | Course details |
 | `/instructors` | Public | Instructor listing |
 | `/instructor/:instructorId` | Public | Instructor profile |
-| `/course/:courseId/video` | Auth required | Video player |
+| `/course/:courseId/video` | Auth + enrolled (or course instructor) | Video player |
 | `/enrollments` | Auth required | My enrollments |
 | `/profile/:id` | Auth required | User profile |
 | `/updatecourse/:courseId` | Auth required | Edit course (instructor) |
