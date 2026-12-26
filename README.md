@@ -1,6 +1,12 @@
 # Think-Box — An E-Learning Platform
 
-A full-featured e-learning platform built with React 19 where students can browse courses, enroll, watch video lessons, and manage their learning journey. Instructors can create and update courses with modular content.
+[![CI](https://github.com/Pranay0083/Think-Box-an-E-learning-Platform/actions/workflows/ci.yml/badge.svg)](https://github.com/Pranay0083/Think-Box-an-E-learning-Platform/actions/workflows/ci.yml)
+
+React frontend for Thinkbox, an e-learning app where students enroll in courses and watch video lessons, and instructors create and edit courses.
+
+![Demo: browse the catalog, enroll in a course, watch two lessons, then open the instructor's New Course form](docs/media/demo.gif)
+
+The API lives in a separate repo: [Thinkbox-backend](https://github.com/Pranay0083/Thinkbox-backend) (Node.js, Express, MongoDB).
 
 ## Features
 
@@ -35,32 +41,49 @@ A full-featured e-learning platform built with React 19 where students can brows
 
 ### Prerequisites
 
-- Node.js 18+
-- npm 9+
+- Node.js 18+ and npm 9+ (frontend only), or
+- Docker with Compose v2 (full stack)
 
-### Installation
+### Full stack with one command (Docker)
+
+Clone both repos side by side, then start everything from the backend folder:
 
 ```bash
+git clone https://github.com/Pranay0083/Thinkbox-backend.git
 git clone https://github.com/Pranay0083/Think-Box-an-E-learning-Platform.git
-cd Think-Box-an-E-learning-Platform
-npm install
+cd Thinkbox-backend
+docker compose --profile web up --build
+```
+
+This starts MongoDB, seeds demo data, and runs the API on [http://localhost:4000](http://localhost:4000) and this app on [http://localhost:3000](http://localhost:3000). Demo logins:
+
+| Role | Email | Password |
+|------|-------|----------|
+| Student | `student@thinkbox.dev` | `thinkbox123` |
+| Instructor | `teacher@thinkbox.dev` | `thinkbox123` |
+
+Stop it with `docker compose down` (add `-v` to delete the database).
+
+### Frontend only
+
+```bash
+cp .env.example .env          # one-time: points the app at http://localhost:4000
+npm install && npm start
+```
+
+Opens the app at [http://localhost:3000](http://localhost:3000) with hot reload. To use a different API, change `REACT_APP_API_URL` in `.env`. Without a `.env`, the app falls back to the deployed API URL in `src/services/api.js`.
+
+To run the production build in a container instead:
+
+```bash
+docker build --build-arg REACT_APP_API_URL=http://localhost:4000 -t thinkbox-web . && docker run --rm -p 3000:80 thinkbox-web
 ```
 
 ### Environment Variables
 
-Create a `.env` file in the project root:
-
-```
-REACT_APP_API_URL=<your-backend-api-url>
-```
-
-### Development
-
-```bash
-npm start
-```
-
-Opens the app at [http://localhost:3000](http://localhost:3000). Hot-reloads on file changes.
+| Variable | Description |
+|----------|-------------|
+| `REACT_APP_API_URL` | Base URL of the backend API. Inlined into the bundle at build time, so it is public, not a secret. |
 
 ### Production Build
 
@@ -68,7 +91,7 @@ Opens the app at [http://localhost:3000](http://localhost:3000). Hot-reloads on 
 npm run build
 ```
 
-Outputs optimized static files to the `build/` folder.
+Outputs optimized static files to the `build/` folder. CI runs the same build with `CI=true` on every push and pull request.
 
 ## Project Structure
 
