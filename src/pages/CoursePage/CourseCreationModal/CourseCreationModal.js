@@ -8,12 +8,9 @@ const CourseCreationModal = ({ isOpen, onClose, onCreate }) => {
     const [category, setCategory] = useState('');
     const [image, setImage] = useState('');
     const [duration, setDuration] = useState('');
-    const [students, setStudents] = useState(0);
-    const [rating, setRating] = useState(0);
     const [price, setPrice] = useState(0);
     const [learningObjectives, setLearningObjectives] = useState(['']);
     const [modules, setModules] = useState([{ title: '', duration: '', lessons: [{ title: '', duration: '', videoUrl: '', description: '' }] }]);
-    const [instructor, setInstructor] = useState('');
 
     const handleAddObjective = () => setLearningObjectives([...learningObjectives, '']);
     const handleObjectiveChange = (index, value) => {
@@ -42,8 +39,10 @@ const CourseCreationModal = ({ isOpen, onClose, onCreate }) => {
 
     const handleSubmit = (e) => {
         e.preventDefault();
+        // The server sets the instructor from the signed-in user; students and
+        // rating start at 0 and are not editable here.
         const newCourse = {
-            title, description, category, image, duration, students, rating, price, learningObjectives, modules, instructor
+            title, description, category, image, duration, price, learningObjectives, modules
         };
         onCreate(newCourse);
         onClose();
@@ -114,30 +113,7 @@ const CourseCreationModal = ({ isOpen, onClose, onCreate }) => {
                             />
                         </div>
 
-                        <div className={styles.formGroup}>
-                            <label className={styles.label}>Students</label>
-                            <input
-                                className={styles.input}
-                                type="number"
-                                value={students}
-                                onChange={(e) => setStudents(Number(e.target.value))}
-                                required
-                            />
-                        </div>
 
-                        <div className={styles.formGroup}>
-                            <label className={styles.label}>Rating</label>
-                            <input
-                                className={styles.input}
-                                type="number"
-                                value={rating}
-                                onChange={(e) => setRating(Number(e.target.value))}
-                                required
-                                min="0"
-                                max="5"
-                                step="0.1"
-                            />
-                        </div>
 
                         <div className={styles.formGroup}>
                             <label className={styles.label}>Price</label>
@@ -258,16 +234,6 @@ const CourseCreationModal = ({ isOpen, onClose, onCreate }) => {
                             </div>
                         </div>
 
-                        <div className={styles.formGroup}>
-                            <label className={styles.label}>Instructor ID</label>
-                            <input
-                                className={styles.input}
-                                type="text"
-                                value={instructor}
-                                onChange={(e) => setInstructor(e.target.value)}
-                                required
-                            />
-                        </div>
                     </div>
 
                     <div className={styles.formActions}>

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { getAllCourses, updateCourse } from '../../services/api';
+import { getCourseContent, updateCourse } from '../../services/api';
 import './UpdateCoursePage.css';
 import Loader from '../../components/common/Loader/Loader';
 import { useToast } from '../../components/common/Toast/ToastProvider';
@@ -19,7 +19,10 @@ const UpdateCoursePage = () => {
         const fetchCourse = async () => {
             setLoading(true);
             try {
-                const response = await getAllCourses(courseId);
+                // The content endpoint includes lesson video URLs (owner/admin only),
+                // so saving the form doesn't wipe them.
+                const token = localStorage.getItem('authToken') || sessionStorage.getItem('authToken');
+                const response = await getCourseContent(courseId, token);
                 setCourse(response.data);
                 setLoading(false);
             } catch (err) {

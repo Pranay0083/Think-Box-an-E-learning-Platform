@@ -2,29 +2,33 @@ import React, { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { ChevronDown, ChevronUp, PlayCircle } from 'lucide-react';
 import './CourseVideos.css';
-import { getAllCourses } from '../../services/api';
+import { getCourseContent } from '../../services/api';
 import Preloader from '../../components/common/Loader/Loader';
 import EmptyState from '../../components/common/EmptyState/EmptyState';
+import getErrorMessage from '../../utils/getErrorMessage';
 
 const CourseVideo = () => {
   const { courseId } = useParams();
-  const [loading, setLoading] = useState(false);
-  const [, setError] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
   const [course, setCourse] = useState(null);
 
   useEffect(() => {
-    const fetchCourseDetails = async () => {
+    const fetchCourseContent = async () => {
       setLoading(true);
+      setError(null);
       try {
-        const response = await getAllCourses(courseId);
+        const token = localStorage.getItem('authToken') || sessionStorage.getItem('authToken');
+        // Returns 403 unless the user is enrolled, owns the course, or is an admin.
+        const response = await getCourseContent(courseId, token);
         setCourse(response.data);
-        setLoading(false);
       } catch (err) {
-        setLoading(false);
         setError(err);
+      } finally {
+        setLoading(false);
       }
     };
-    fetchCourseDetails();
+    fetchCourseContent();
   }, [courseId]);
 
   const [activeModule, setActiveModule] = useState(0);
@@ -32,6 +36,30 @@ const CourseVideo = () => {
 
   if (loading) {
     return <Preloader />;
+  }
+
+  if (error?.response?.status === 403) {
+    return (
+      <EmptyState
+        variant="auth"
+        title="Enroll to watch"
+        message="Lessons are available once you enroll in this course."
+        actionLabel="Go to course"
+        actionTo={`/courses/${courseId}`}
+      />
+    );
+  }
+
+  if (error && error.response?.status !== 404) {
+    return (
+      <EmptyState
+        variant="error"
+        title="Couldn't load lessons"
+        message={getErrorMessage(error, 'Something went wrong. Please try again.')}
+        actionLabel="Retry"
+        onAction={() => window.location.reload()}
+      />
+    );
   }
 
   if (!course) {
@@ -46,7 +74,19 @@ const CourseVideo = () => {
     );
   }
 
-  const currentLesson = course.modules[activeLesson.moduleIndex].lessons[activeLesson.lessonIndex];
+  const currentLesson = course.modules?.[activeLesson.moduleIndex]?.lessons?.[activeLesson.lessonIndex];
+
+  if (!currentLesson) {
+    return (
+      <EmptyState
+        variant="empty"
+        title="No lessons yet"
+        message="This course doesn't have any lessons yet."
+        actionLabel="Back to course"
+        actionTo={`/courses/${courseId}`}
+      />
+    );
+  }
 
   return (
     <div className="video-page">
